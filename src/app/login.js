@@ -11,10 +11,14 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import api, { mensagensDeErro } from '../api';
 import { useAuth } from '../contextos/AuthContext';
-import styles from '../telas/login.styles';
+import { useTema } from '../contextos/TemaContext';
+import criarEstilosLogin from '../telas/login.styles';
 
 export default function Login() {
   const { login } = useAuth();
+  const { cores } = useTema();
+  const styles = criarEstilosLogin(cores);
+
   const [email, setEmail] = useState('');
   const [senha, setSenha] = useState('');
   const [mostrarSenha, setMostrarSenha] = useState(false);
@@ -55,6 +59,7 @@ export default function Login() {
         <TextInput
           style={styles.campo}
           placeholder="seu@email.com"
+          placeholderTextColor={cores.textoSecundario}
           value={email}
           onChangeText={setEmail}
           keyboardType="email-address"
@@ -67,6 +72,7 @@ export default function Login() {
           <TextInput
             style={[styles.campo, styles.campoSenha]}
             placeholder="Sua senha"
+            placeholderTextColor={cores.textoSecundario}
             value={senha}
             onChangeText={setSenha}
             secureTextEntry={!mostrarSenha}
@@ -96,7 +102,9 @@ export default function Login() {
           ]}
         >
           {carregando ? (
-            <ActivityIndicator color="#FFFFFF" />
+            <ActivityIndicator
+              color={cores.escuro ? '#0F172A' : '#FFFFFF'}
+            />
           ) : (
             <Text style={styles.textoBotao}>Entrar</Text>
           )}
