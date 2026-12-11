@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import {
+  ActivityIndicator,
   Image,
   KeyboardAvoidingView,
   Pressable,
@@ -8,22 +9,35 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import styles from './login.styles';
+import api, { mensagensDeErro } from '../api';
+import { useAuth } from '../contextos/AuthContext';
+import styles from '../telas/login.styles';
 
 export default function Login() {
+  const { login } = useAuth();
   const [email, setEmail] = useState('');
   const [senha, setSenha] = useState('');
   const [mostrarSenha, setMostrarSenha] = useState(false);
   const [erro, setErro] = useState('');
+  const [carregando, setCarregando] = useState(false);
 
-  function entrar() {
+  async function entrar() {
     if (email.trim() === '' || senha === '') {
       setErro('Preencha o e-mail e a senha.');
       return;
     }
 
     setErro('');
-    console.log('Entrando com', email);
+    setCarregando(true);
+
+    try {
+      const resposta = await api.post('/auth/login', { email, senha });
+      await login(resposta.data.token, resposta.data.usuario);
+    } catch (e) {
+      setErro(mensagensDeErro(e).join('\n'));
+    } finally {
+      setCarregando(false);
+    }
   }
 
   return (
@@ -74,13 +88,18 @@ export default function Login() {
 
         <Pressable
           onPress={entrar}
+          disabled={carregando}
           accessibilityRole="button"
           style={({ pressed }) => [
             styles.botao,
             pressed && styles.botaoPressionado,
           ]}
         >
-          <Text style={styles.textoBotao}>Entrar</Text>
+          {carregando ? (
+            <ActivityIndicator color="#FFFFFF" />
+          ) : (
+            <Text style={styles.textoBotao}>Entrar</Text>
+          )}
         </Pressable>
       </KeyboardAvoidingView>
     </SafeAreaView>
